@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'sha256-G/6B7z40O142IQGT1uiwrYGMOgLhPQPJU0X3CUn3IA0='; script-src 'sha256-UraaNMOye1iPRhDI8snnGFVLrHLJ9CNU49YeyOFGnYY='">
+<title>Beginnet • ShellQuest</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%229%22%20fill%3D%22%2368e5c1%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23082337%22%20stroke-width%3D%222.6%22%20d%3D%22M18%2011v7H8v6m10-6h10v6%22%2F%3E%3Cpath%20fill%3D%22%23082337%22%20d%3D%22M13%205h10v8H13zM4%2022h9v9H4zm19%200h9v9h-9z%22%2F%3E%3C%2Fsvg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#09131f;--panel:#101f30;--edge:#2a3b50;--fg:#f1f6ff;--sub:#b1c3d7;--mint:#6de5bf;--blue:#92bfff;--gold:#ffc186;--glow:#132d3e;--header:#0c1825;--controlEdge:#374d64;--control:#192e43;--active:#163c40;--activeEdge:#327166;--onPrimary:#062823;--primaryHover:#99f9d8;--track:#293d54;--tile:#0a1726;--bitOn:#133e3d;--bitEdge:#4db99d;--readout:#0b1726;--stripe:#0b1828;--label:#d1dfed;--well:#091624;--placeholder:#91a5bd;--prompt:#081420;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{
+ color-scheme:light;--bg:#eaf1f7;--panel:#fff;--edge:#c6d6e2;--fg:#132b40;--sub:#42596e;
+ --mint:#006853;--blue:#145898;--gold:#904200;
+ --glow:#d4ecf4;--header:#ffffff;--controlEdge:#859caf;--control:#f4f8fb;--active:#d5f3ea;--activeEdge:#248270;--onPrimary:#fff;--primaryHover:#005447;--track:#d7e4ed;--tile:#f1f6fa;--bitOn:#cdf2e6;--bitEdge:#168065;--readout:#eaf2f8;--stripe:#f1f6fa;--label:#27435b;--well:#f8fbfd;--placeholder:#546b80;--prompt:#edf7f6;
+}
+.headerTools,#theme{display:flex;align-items:center;gap:14px}
+#theme{gap:7px;padding:8px 12px}
+#theme .moon,[data-theme=light] #theme .sun{display:none}
+[data-theme=light] #theme .moon{display:block}
+[data-theme=light] .hero{background:linear-gradient(155deg,#edfafa,#c2e4f3);border-color:#b4d4e1}
+[data-theme=light] .hero p{color:#27435b}
+[data-theme=light] .coast{mask-image:linear-gradient(to right,transparent 32%,#000 69%)}
+@media(max-width:1000px){
+ #themeLabel{display:none}
+ #theme{padding:9px;width:44px;justify-content:center}
+}
+@media(max-width:420px){
+ .headerTools{gap:7px}
+ .headerTools a{font-size:12px}
+}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,var(--glow),transparent 48rem),var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+.wrap{width:min(1200px,94%);margin:auto}
+header{background:var(--header);border-bottom:1px solid var(--edge)}
+.top,.brand,nav,.row,.actions,footer,.legend{display:flex;align-items:center;gap:12px}
+.row,.top,footer{justify-content:space-between}
+.top{min-height:76px}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:780}
+.brand svg{width:36px;height:36px}
+button,a,input,select{font:inherit}
+button,a{color:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+a{color:var(--sub)}
+button,input,select{border-radius:9px;border:1px solid var(--controlEdge);background:var(--control);padding:10px 15px;color:var(--fg);min-height:44px}
+button:hover,button[aria-pressed=true],.rail button[aria-current]{background:var(--active);color:var(--mint);border-color:var(--activeEdge)}
+a:hover{color:var(--mint)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.primary{background:var(--mint);border-color:var(--mint);color:var(--onPrimary)}
+.primary:hover{background:var(--primaryHover)}
+nav button,.rail button,.quiet{background:transparent;border-color:transparent;color:var(--sub)}
+nav{gap:5px}
+main.wrap{margin:32px auto 48px}
+.course,.practice{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.practice{grid-template-columns:304px minmax(0,1fr)}
+.stack{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.box,.hero{border:1px solid var(--edge);background:var(--panel);border-radius:17px;padding:clamp(18px,2.2vw,30px);min-width:0}
+.rail{padding:20px 12px;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin}
+.rail .row,.rail h3{margin-inline:10px}
+.rail button{display:flex;align-items:center;text-align:left;width:100%;padding:10px;gap:11px;line-height:1.35}
+.rail button span,small,footer,code,.eyebrow,h3{font-family:var(--mono)}
+.rail button span{font-size:12px;opacity:.8}
+.rail em{margin-left:auto;color:var(--mint)}
+progress{display:block;width:calc(100% - 20px);height:6px;accent-color:var(--mint);margin:12px auto 20px;border:0;border-radius:9px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--track)}
+progress::-webkit-progress-value{background:var(--mint)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3.1vw,42px);letter-spacing:-.045em;line-height:1.16;margin:9px 0}
+h2{font-size:21px;letter-spacing:-.025em;line-height:1.3}
+h3,.eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--mint)}
+h3{margin:22px 0 6px;color:var(--blue)}
+p{color:var(--sub);margin-top:9px;max-width:74ch}
+small,footer{font-size:13px;color:var(--sub)}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(155deg,#16324a,#1c4359);border-color:#33546c;padding:clamp(22px,3vw,38px)}
+.hero>div{width:68%;position:relative}
+.hero p{color:#cfe0eb}
+.coast{position:absolute;width:55%;bottom:0;right:0;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 56%)}
+.bits,.weights,.hexGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:18px 0}
+.bits button{display:grid;gap:6px;text-align:center;padding:0;background:none;border:none;font:600 24px var(--mono)}
+.bits button span,.weights div,.hexGrid div{text-align:center;background:var(--tile);border:1px solid var(--edge);border-radius:10px;padding:14px 0}
+.bits button[aria-pressed=true] span{color:var(--mint);background:var(--bitOn);border-color:var(--bitEdge);box-shadow:inset 0 -3px #286056}
+.bits button:hover span{border-color:var(--mint)}
+.bits button[aria-pressed=true] small{color:var(--mint)}
+.readouts{display:grid;grid-template-columns:1fr 1.3fr 1fr;background:var(--readout);border-radius:11px;padding:15px 0;margin:18px 0}
+.readouts div{text-align:center;min-width:0}
+.readouts div+div{border-left:1px solid var(--edge)}
+.readouts strong,.hexGrid strong,.weights b{display:block;font:600 clamp(18px,2vw,26px) var(--mono);color:var(--mint)}
+.readouts div:nth-child(2) strong,.hexGrid code,.fixed{color:var(--blue)}
+.readouts div:last-child strong,.borrow{color:var(--gold)}
+.host{color:var(--mint)}
+.math,.prompt{font:16px/1.7 var(--mono);overflow-wrap:anywhere}
+.math{color:var(--sub);padding-left:14px;border-left:3px solid #3b706b}
+.math+.math{margin-top:14px}
+.math b,.tip strong{color:var(--fg)}
+.hexGrid small,.hexGrid code,.prompt small{display:block}
+.hexGrid code{margin-top:4px}
+.table{overflow:auto;margin:18px 0}
+table{border-collapse:collapse;font:14px/1.5 var(--mono);width:100%;white-space:nowrap}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--edge)}
+th{color:var(--mint)}
+tr:nth-child(odd){background:var(--stripe)}
+.legend{margin:18px 0 8px;font-size:13px;flex-wrap:wrap}
+.legend span:before{content:"● ";font-size:11px}
+.bitLine{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--tile);padding:6px 12px;flex-wrap:wrap}
+.binary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font:clamp(12px,1.35vw,18px) var(--mono)}
+.steps{color:var(--sub);padding-left:22px;margin:18px 0 0}
+.steps li+li{margin-top:8px}
+.steps li::marker,.steps b,#feedback{color:var(--mint)}
+label,legend{font-size:14px;color:var(--label);font-weight:600;display:block}
+input,select{background:var(--well);color:var(--fg);display:block;width:100%;padding:10px;font:16px var(--mono);margin-top:6px;min-width:0}
+input::placeholder{color:var(--placeholder)}
+input[aria-invalid=false]{border-color:var(--mint)}
+input[aria-invalid=true]{border-color:var(--gold)}
+input[aria-invalid=true]+small,#configError{color:var(--gold)}
+.answer{margin:18px 0 0}
+.answer small{color:var(--mint)}
+.actions{flex-wrap:wrap;gap:8px;margin-top:18px}
+.split,.tip+.tip,#work:not(:empty){margin-top:20px;border-top:1px solid var(--edge);padding-top:18px}
+.split{justify-content:space-between}
+#feedback:not(:empty),#calcOutput{margin-top:20px}
+.settings{padding:18px}
+.settings>label,.settings .two,.wide,fieldset{margin-top:16px}
+.settings select{font:14px system-ui}
+.quiet{font-size:13px;padding:6px 9px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide{width:100%}
+fieldset{border:0;padding:0;margin-inline:0}
+fieldset .actions{margin:7px 0}
+fieldset button{min-height:36px;padding:5px 9px;font-size:13px}
+.option{display:flex;align-items:center;gap:8px;font-weight:400;min-height:34px}
+.option input{width:17px;height:17px;flex:none;margin:0;accent-color:var(--mint)}
+.prompt{background:var(--prompt);padding:16px;border-radius:9px;color:var(--mint);font-size:clamp(18px,2vw,24px);margin:14px 0}
+.prompt small{margin-top:10px}
+.calc{display:grid;grid-template-columns:1fr 2fr 1.5fr auto;align-items:end;gap:10px;margin:18px 0}
+.results{margin:18px 0;display:grid;gap:1px}
+.results div{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:9px 12px;background:var(--tile)}
+dt{font-size:14px;color:var(--sub)}
+dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere;min-width:0}
+footer.wrap{border-top:1px solid var(--edge);padding:20px 0;flex-wrap:wrap}
+@media(max-width:1000px){
+ .course,.practice{grid-template-columns:236px minmax(0,1fr);gap:14px}
+ .hexGrid{grid-template-columns:repeat(4,1fr)}
+ .hero>div{width:83%}
+ .coast{opacity:.6}
+ .settings .two{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+ .top{flex-wrap:wrap;gap:6px;padding:12px 0}
+ nav{order:3;width:100%}
+ [data-theme=light] .coast{mask-image:linear-gradient(to right,transparent 60%,#000)}
+ nav button{flex:1 1 auto;padding:8px 5px;font-size:13px}
+ .course,.practice{display:flex;flex-direction:column;align-items:stretch}
+ .rail{display:flex;position:static;gap:8px;align-items:center;overflow-x:auto;padding:8px;max-height:none}
+ .rail .row,.rail button{flex:none;white-space:nowrap;width:auto}
+ .rail h3,progress{display:none}
+ .settings .two,.calc{grid-template-columns:1fr 1fr}
+ .box,.hero{border-radius:13px}
+ main.wrap{margin:16px auto 28px}
+ .hero>div{width:100%}
+ .hero{padding-bottom:72px}
+ [data-theme=light] .coast{mask-image:linear-gradient(to bottom,transparent calc(100% - 80px),#000 calc(100% - 42px))}
+ .coast{width:clamp(200px,54%,310px)}
+ .bits,.weights{gap:5px}
+ .readouts strong{font-size:17px}
+ .readouts small{font-size:12px}
+ .binary{font-size:14px}
+ .option{min-height:44px}
+}
+@media(max-width:540px){
+ .wrap{width:94%}
+ .brand{font-size:21px;gap:8px}
+ .brand svg{width:30px;height:30px}
+ .box{padding:14px}
+ .bits,.weights{gap:3px}
+ .bits button span,.weights div{font-size:19px;border-radius:6px}
+ .bits button small,.weights small{font-size:11px}
+ .readouts small{font-size:10px;letter-spacing:-.3px}
+ .readouts strong{font-size:14px}
+ .readouts{grid-template-columns:1fr 1.25fr 1fr}
+ .hexGrid{gap:5px}
+ .binary{font-size:12px;gap:4px}
+ .bitLine{padding:6px}
+ .calc{grid-template-columns:1fr}
+ .actions button{flex:auto}
+ .steps,.hero p,p{font-size:15px}
+ .quiet{font-size:12px}
+ .row{flex-wrap:wrap;gap:6px}
+ .weights b{font-size:15px}
+ .math{font-size:14px}
+ .tip p{font-size:14px}
+}
+details{padding:12px 0;border-bottom:1px solid var(--edge)}
+summary{cursor:pointer;color:var(--mint);font-weight:600;overflow-wrap:anywhere}
+p+.math{margin-top:16px}
+#round,.hero{scroll-margin-top:14px}
+
+.idTip{font-size:14px;color:var(--gold)}
+.rail button[aria-current] span{color:var(--mint)}
+@media(max-width:380px){
+ nav{gap:2px}
+ nav button{font-size:12px;padding-inline:3px}
+ .readouts small{letter-spacing:-.65px}
+ .readouts strong{font-size:13px}
+ .bits button{font-size:19px}
+ .binary{grid-template-columns:repeat(2,1fr)}
+}
+
+.lessonRefs>details:last-child,.octetLab~details{border-bottom:none;padding-bottom:0}
+.lessonRefs>details>summary{font-size:18px;color:var(--fg)}
+.cue{border-left:3px solid var(--blue);padding-left:12px;color:var(--fg);margin:14px 0}
+summary:hover,.lessonRefs>details>summary:hover{color:var(--mint)}
+summary:focus-visible{border-radius:4px}
+tr.highlight{background:var(--active);box-shadow:inset 3px 0 var(--mint);color:var(--fg)}
+.octetLab{display:grid;grid-template-columns:7rem 1fr;align-items:center;gap:16px;padding:14px;background:var(--well);border-radius:10px}
+.octetLab p{margin:0;color:var(--fg)}
+.octetLab input{background:var(--panel)}
+.prefixTools{margin-top:14px}
+.prefixTools:has([aria-expanded=false])~.exceptions{display:none}
+.course .calc{grid-template-columns:1fr 1fr}
+.course .calc button{min-height:45px}
+@media(max-width:600px){
+ .classTable,.cidrTable{font-size:12px;white-space:normal}
+ .classTable th,.classTable td,.cidrTable th,.cidrTable td{padding:8px 5px}
+ .classTable td:last-child,.cidrTable td:first-of-type{white-space:nowrap}
+ .course .calc,.octetLab{grid-template-columns:1fr}
+ .octetLab{gap:8px}
+ .octetLab label{display:flex;align-items:center;gap:10px}
+ .octetLab input{width:6rem;margin:0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#68e5c1"/><path fill="none" stroke="#082337" stroke-width="2.6" d="M18 11v7H8v6m10-6h10v6"/><path fill="#082337" d="M13 5h10v8H13zM4 22h9v9H4zm19 0h9v9h-9z"/></svg>Beginnet</div>
+<nav aria-label="Main"><button data-page="learn">Learn</button><button data-page="practice">Practice Range</button><button data-page="reference">Reference</button></nav>
+<div class="headerTools">
+<button id="theme" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+<path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/>
+</svg><span id="themeLabel">Light</span></button>
+<a href="https://shellquest.org/">← ShellQuest</a>
+</div>
+</div></header>
+<main class="wrap" id="page"></main>
+<footer class="wrap"><span>ShellQuest &nbsp; / &nbsp; Networking fundamentals</span><span id="storage">Progress saved in this browser</span></footer>
+<script>'use strict';
+// Keep IPv4 values as exact, nonnegative integers. JS bitwise operators coerce to signed 32-bit.
+const bases=[10,2,16],baseName={10:'Decimal',2:'Binary',16:'Hexadecimal'}
+const weights=[128,64,32,16,8,4,2,1]
+function digits(n,b,width=0){return n.toString(b).toUpperCase().padStart(width,'0')}
+function octet(n,b){return digits(n,b,b===2?8:b===16?2:0)}
+function octets(n){return [24,16,8,0].map(shift=>Math.floor(n/2**shift)%256)}
+function ip(n,b=10){return octets(n).map(v=>octet(v,b)).join('.')}
+function number(text,b,max=255){
+ let raw=text.trim()
+ if(b===16)raw=raw.replace(/^0x/i,'')
+ if(b===2)raw=raw.replace(/^0b/i,'').replace(/(\d)\s+(?=\d)/g,'$1')
+ if(!({2:/^[01]+$/,10:/^\d+$/,16:/^[\da-f]+$/i})[b].test(raw))return null
+ const n=parseInt(raw,b)
+ return n<=max?n:null
+}
+function address(text,b=10){
+ const parts=text.trim().split('.').map(v=>number(v,b))
+ if(parts.length!==4||parts.includes(null))return null
+ return parts.reduce((n,v)=>n*256+v,0)
+}
+const mask=p=>2**32-2**(32-p)
+function prefixOf(n){return Array.from({length:33},(_,i)=>i).find(p=>mask(p)===n)??null}
+const classRanges=[
+ {cls:'A',low:1,high:126,parent:8},
+ {cls:'B',low:128,high:191,parent:16},
+ {cls:'C',low:192,high:223,parent:24},
+ {cls:'D',low:224,high:239,use:'Multicast'},
+ {cls:'E',low:240,high:255,use:'Reserved / special'}
+]
+function classInfo(oct){
+ return classRanges.find(r=>oct>=r.low&&oct<=r.high)??{cls:'Special'}
+}
+function network(n,p){
+ const count=2**(32-p),subnet=Math.floor(n/count)*count,end=subnet+count-1
+ const {cls,parent}=classInfo(octets(n)[0])
+ const historic=parent?Math.floor(n/2**(32-parent))*2**(32-parent):null
+ const borrowed=parent&&p>=parent?p-parent:null
+ return {n,p,mask:mask(p),cls,parent,historic,subnet,end,bits:32-p,count,
+  hosts:p>=31?count:count-2,first:subnet+(p>=31?0:1),last:end-(p>=31?0:1),
+  broadcast:p>=31?null:end,borrowed,index:borrowed===null?null:(subnet-historic)/count}
+}
+const fields={
+ mask:['Subnet mask','ip','Fill the prefix with ones, then pad with zeros.'],
+ p:['CIDR prefix','prefix','Count the leading ones in the binary mask.'],
+ cls:['Historical class','class','Use the first decimal octet. A starts at 1, B at 128 and C at 192.'],
+ historic:['Network ID · classful','ip','Keep the first 1, 2 or 3 octets for A, B or C. Zero the rest.'],
+ subnet:['Subnet ID · CIDR network','ip','Keep the prefix bits of the address. Set every host bit to zero.'],
+ bits:['Host bits','count','Subtract the prefix from 32.'],
+ count:['Total addresses','count','Raise 2 to the number of host bits.'],
+ hosts:['Usable hosts','count','For a regular LAN, subtract the network and broadcast addresses from the total.'],
+ first:['First usable host','ip','Add one to the subnet ID for a regular LAN.'],
+ last:['Last usable host','ip','Subtract one from the broadcast for a regular LAN.'],
+ broadcast:['Broadcast address','ip','Keep the prefix and set all host bits to one.'],
+ borrowed:['Borrowed bits','count','Subtract the historical class prefix from the given prefix.'],
+ index:['Subnet number · zero-based','count','Read the bits between the class prefix and the given prefix as a binary number.']
+}
+function formatField(net,k,b=10){
+ const v=net[k]
+ if(v===null)return '—'
+ return fields[k][1]==='ip'?ip(v,b):String(v)
+}
+function matches(text,value,type,b){
+ if(!text.trim())return false
+ if(type==='class')return text.trim().replace(/^class\s+/i,'').toUpperCase()===value
+ if(type==='ip')return address(text,b)===value
+ if(type==='byte')return number(text,b)===value
+ return number(text.trim().replace(type==='prefix'?/^\//:/^$/,'').replace(/^(\d{1,3}(?:,\d{3})+)$/,s=>s.replaceAll(',','')),10,2**32)===value
+}
+const randomInt=(max,rng)=>Math.floor(rng()*max)
+function question(s,rng=Math.random){
+ const pick=items=>items[randomInt(items.length,rng)]
+ const from=s.from||pick(bases.filter(b=>b!==s.to))
+ const to=s.to||pick(bases.filter(b=>b!==from))
+ const kind=s.kind
+ if(kind==='byte')return {kind,from,to,n:randomInt(s.small?16:256,rng)}
+ const exact=s.level.startsWith('/')?Number(s.level.slice(1)):null
+ const permitted=exact===null||exact>=24?['A','B','C']:exact>=16?['A','B']:['A']
+ const cls=s.cls==='any'?pick(permitted):s.cls
+ const parent={A:8,B:16,C:24}[cls]
+ const first={A:1,B:128,C:192}[cls]+randomInt({A:126,B:64,C:32}[cls],rng)
+ const n=first*2**24+randomInt(2**24,rng)
+ if(kind==='address')return {kind,from,to,n}
+ const p=exact??(s.level==='easy'?24:s.level==='octet'?25+randomInt(6,rng):parent+randomInt(31-parent,rng))
+ const net=network(n,p)
+ const given=s.given==='either'?pick(['mask','p']):s.given
+ const keys=s.keys.filter(k=>k!==given)
+ if(!keys.length)keys.push(given==='mask'?'p':'mask')
+ return {kind,n,net,from:kind==='subnet'?10:from,to:kind==='subnet'?10:to,given,keys}
+}
+function answers(q){
+ const result=[]
+ if(q.kind!=='subnet')result.push({k:'value',label:q.kind==='byte'?'Number':'IPv4 address',type:q.kind==='byte'?'byte':'ip',value:q.n,b:q.to})
+ for(const k of q.keys||[]){
+  const [label,type]=fields[k]
+  result.push({k,label,type,value:q.net[k],b:type==='ip'?q.to:10})
+ }
+ return result
+}
+function display(a){
+ if(a.type==='ip')return ip(a.value,a.b)
+ if(a.type==='byte')return octet(a.value,a.b)
+ return a.type==='prefix'?'/'+a.value:String(a.value)
+}
+
+const lessons=[
+ ['Read a byte','A bit is a switch with two possible values, 0 (off) and 1 (on). Eight bits make a byte. In an IPv4 address, we call each byte an octet.',
+ 'Each switch has a value. Add only the values above the ones. Start on the right at 1 and double each time you move left.','Clear the switches. Turn on 8 and 1. What decimal number have you made?',9,10,'8 + 1 = 9. All other switches contribute zero.'],
+ ['Decimal to binary','Decimal uses ten digits, 0 through 9. Binary uses two. A place in binary is worth twice the one to its right.',
+ 'To write 45, start with the largest weight that fits, 32. Subtract it, leaving 13. Take 8, then 4, then 1. Leave every skipped place at zero.','Write 19 as eight bits.',19,2,'19 = 16 + 2 + 1. Mark those three positions.'],
+ ['Meet hexadecimal','Hexadecimal (hex) uses sixteen digits. After 9 come A, B, C, D, E and F, worth 10 through 15. One hex digit fits exactly four bits, called a nibble.',
+ 'Each pair of hex digits fits a byte. In AF, the A is worth ten groups of 16 and F is worth 15 ones. For the reverse, divide by 16 and look up the quotient and remainder.','Convert 2C to decimal.',44,10,'2 × 16 + 12 = 44. The C stands for 12.'],
+ ['Binary and hex','You can go straight between binary and hex. Starting at the right, group the bits in fours. Add zeros on the left if you need them.',
+ 'In 1011 0100, the left group is 8 + 2 + 1 = 11 (B). The right group is 4. Together they make B4. To reverse it, turn each hex digit into four bits.','Write 1101 0010 as two hex digits.',210,16,'1101 is 13, written D. The second group is 2.'],
+ ['Build an IPv4 address','An IPv4 address is a 32-bit label. Four groups of eight bits make 32. A dot separates each group. Each octet can hold 0 through 255.',
+ 'Convert one octet at a time and keep the dots. We use dotted hex as a study format. Most network tools expect dotted decimal.','Write C0.A8.01.0A in decimal.',address('192.168.1.10'),10,'C0 is 12 × 16. A8 is 10 × 16 + 8. The last two octets are 1 and 10.'],
+ ['Read a prefix and mask','A subnet is a group of addresses with a shared beginning. The slash number, called a CIDR prefix, counts the fixed bits from the left. The remaining bits identify positions inside that group.',
+ 'A mask uses one for each fixed bit and zero for each host bit. For /26, fill three whole octets (24 bits), then two more bits worth 128 + 64. To reverse it, count the ones.','Give the decimal subnet mask for /27.',mask(27),10,'The last octet has three ones. Add 128 + 64 + 32.'],
+ ['Find the subnet','The subnet ID is the lowest address in the block. Keep the fixed bits and clear the host bits. This is the same as a bitwise AND with the mask. A bit stays 1 only when both inputs are 1.',
+ 'For /26, 256 − 192 = 64. Blocks start at 0, 64, 128 and 192 in the last octet. The value 141 belongs to 128–191.','Find the subnet ID for 192.168.1.77/26.',address('192.168.1.64'),10,'77 lies in 64–127. Keep the first three octets and use 64 for the last one.'],
+ ['Count usable hosts','Every host bit doubles the number of positions. In an ordinary subnet the first address labels the network. The last is the broadcast address, used to reach all hosts in that subnet.',
+ 'For /26, six host bits give 2⁶ = 64 addresses. Reserve the two ends to get 62 usable hosts. Add one to the network for the first host and subtract one from the broadcast for the last.','How many usable hosts fit in a /28 LAN?',14,10,'32 − 28 = 4 host bits. 2⁴ − 2 = 14.'],
+ ['Class and subnet IDs','An address class was an early way to decide how much of an IPv4 address identified the network. Today we use the supplied CIDR prefix. Let’s use both rules on one address and see why they can give different IDs.',
+ 'Find the first octet in the class chart. For the historical network ID, keep one octet for A, two for B or three for C. Set the rest to zero. For the subnet ID, use the supplied prefix to find the block that contains the address.','Use 192.168.7.94/27. Find its class and both IDs.',network(address('192.168.7.94'),27),10,'192 falls in 192–223, so use Class C and its historical /24. Keep 192.168.7 and zero the last octet. For /27 the blocks are 32 addresses wide. 94 falls in 64–95, so the subnet starts at 192.168.7.64.'],
+ ['Solve a mixed problem','When the address uses hex or binary, convert it to decimal first. Read the mask or prefix next. Finally, find the block and its endpoints before converting any answers back.',
+ 'AC.10.23.8D becomes 172.16.35.141. The mask 255.255.240.0 gives /20. In the third octet, the step is 16. Start at 32 and include every address up to the one just before 48.','Give the decimal broadcast for AC.10.23.8D with mask 255.255.240.0.',address('172.16.47.255'),10,'The next block starts at 172.16.48.0. Step back one address.']
+]
+const pad=n=>String(n).padStart(2,'0')
+function byteMath(n){
+ const on=weights.filter(w=>n&w)
+ const hex=octet(n,16),bits=octet(n,2)
+ return '<div class="math"><b>'+bits.slice(0,4)+' '+bits.slice(4)+'</b> = '+(on.join(' + ')||'0')+' = <b>'+n+'</b><br>'+n+' = '+Math.floor(n/16)+' × 16 + '+n%16+' = <b>'+hex+' hex</b></div>'
+}
+function mini(n){
+ return '<div class="readouts">'+bases.map(b=>'<div><small>'+baseName[b]+'</small><strong>'+octet(n,b)+'</strong></div>').join('')+'</div>'
+}
+function byteLab(n){
+ return '<div class="box lab"><div class="row"><h2>Bit switches</h2><button data-action="clear" class="quiet">Clear bits</button></div><p>Tap a bit to flip it. Watch all three values change.</p><div class="bits">'+weights.map(w=>'<button data-weight="'+w+'" aria-pressed="'+!!(n&w)+'" aria-label="Weight '+w+'"><small>'+w+'</small><span>'+Number(!!(n&w))+'</span></button>').join('')+'</div><div id="byteResult" aria-live="polite">'+mini(n)+byteMath(n)+'</div></div>'
+}
+function addressTable(n){
+ return '<div class="table"><table><thead><tr><th>Notation</th>'+[1,2,3,4].map(i=>'<th>Octet '+i+'</th>').join('')+'</tr></thead><tbody>'+bases.map(b=>'<tr><th>'+baseName[b]+'</th>'+octets(n).map(o=>'<td>'+octet(o,b)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function bitLine(net,val,showClass){
+ return '<div class="binary">'+octets(val).map((n,i)=>'<code>'+Array.from(octet(n,2),(bit,j)=>{
+  const k=i*8+j
+  return '<span class="'+(k>=net.p?'host':showClass&&k>=net.parent?'borrow':'fixed')+'">'+bit+'</span>'
+ }).join('')+'</code>').join('')+'</div>'
+}
+function bitMap(net,showClass=true){
+ return '<div class="legend"><span class="fixed">Network</span>'+(showClass&&net.borrowed?'<span class="borrow">Borrowed</span>':'')+'<span class="host">Host</span></div>'+
+ [['Address',net.n],['Mask',net.mask],['Subnet ID',net.subnet],['Block end',net.end]].map(([label,v])=>'<div class="bitLine"><small>'+label+'</small>'+bitLine(net,v,showClass)+'</div>').join('')
+}
+function results(net,base=10){
+ return '<dl class="results">'+Object.keys(fields).map(k=>'<div><dt>'+fields[k][0]+'</dt><dd>'+formatField(net,k,base)+'</dd></div>').join('')+'</dl>'
+}
+function steps(net,showClass=true){
+ const {n,p,cls,parent,historic,subnet,bits,count,hosts,first,last,end,index,borrowed}=net
+ const slot=Math.floor(p/8),step=256-octets(net.mask)[slot]
+ const block=p===32?'All 32 bits are fixed.': 'Octet '+(slot+1)+' has a step of 256 − '+octets(net.mask)[slot]+' = '+step+'. Round '+octets(n)[slot]+' down to a multiple of '+step+' to get '+octets(subnet)[slot]+'. Set all later octets to zero.'
+ return '<ol class="steps"><li><b>Read the mask.</b> /'+p+' gives '+p+' ones and '+bits+' zeros. The mask is '+ip(net.mask)+'.</li>'+
+ '<li><b>Find the block.</b> '+block+' The range is '+ip(subnet)+' through '+ip(end)+'.</li>'+
+ '<li><b>Count positions.</b> 2<sup>'+bits+'</sup> = '+count+'. '+(p===32?'A /32 describes one address, a host route.':p===31?'A /31 point-to-point link uses both endpoints without a broadcast.':'Reserve the two ends. '+count+' − 2 = '+hosts+' usable, from '+ip(first)+' to '+ip(last)+'.')+'</li>'+
+ (showClass&&parent?'<li><b>Compare IDs.</b> Class '+cls+' historically used /'+parent+' → '+ip(historic)+'. '+(borrowed===null?'This prefix is shorter than the class default.':p+' − '+parent+' = '+borrowed+' borrowed bits. '+(borrowed?'Read '+digits(index,2,borrowed)+' as subnet number '+index+'.':'There is no extra subnet split.'))+'</li>':'')+'</ol>'
+}
+function classExample(net){
+ return '<div class="box"><div class="row"><h2>'+ip(net.n)+' /'+net.p+'</h2><small>Worked example</small></div>'+
+ '<ol class="steps"><li><b>Find the class.</b> The first octet is 172. It falls between 128 and 191, so read across row B to find /16.</li>'+
+ '<li><b>Historical network ID · '+ip(net.historic)+'</b><br>The /16 keeps the first 16 bits, or two octets. Keep 172.16 and replace the last two octets with zeros.</li>'+
+ '<li><b>CIDR subnet ID · '+ip(net.subnet)+'</b><br>The supplied /20 keeps four more bits. Its mask is 255.255.240.0, so the third octet advances in steps of 256 − 240 = 16. The value 35 falls in 32–47. Start at 32 and zero the final octet.</li></ol>'+
+ '<details><summary>Where does subnet number 2 come from?</summary><p>The four extra bits are called borrowed bits. Read the orange bits in the address below. They are 0010, or 2 in decimal. Counting from zero, blocks starting at 0, 16 and 32 have numbers 0, 1 and 2.</p>'+bitMap(net)+'</details></div>'
+}
+function liveNetwork(net,showClass){
+ return '<div class="box"><div class="row"><h2>'+ip(net.n)+' /'+net.p+'</h2><small>Worked example</small></div>'+bitMap(net,showClass)+steps(net,showClass)+'</div>'
+}
+function learn(){
+ const i=state.lesson,l=lessons[i],done=state.done
+ const side='<aside class="box rail"><div class="row"><b>Your course</b><small>'+done.length+' / 10</small></div><progress aria-label="Completed lessons" max="10" value="'+done.length+'"></progress>'+
+ lessons.map(([name],j)=>(j===0||j===4?'<h3>'+(j?'IPv4 subnetting':'Number systems')+'</h3>':'')+'<button data-lesson="'+j+'" '+(j===i?'aria-current="step"':'')+'><span>'+pad(j+1)+'</span>'+name+(done.includes(j)?'<em aria-label="Complete">✓</em>':'')+'</button>').join('')+'</aside>'
+ byte=[13,45,175,180][i]??0
+ const net=i<8?network(address('192.168.1.141'),26):network(address('172.16.35.141'),20)
+ const example=i<4?byteLab(byte):i===4?'<div class="box"><h2>Read each octet separately</h2>'+addressTable(address('192.168.1.10'))+byteMath(192)+'</div>':i===8?classExample(net):liveNetwork(net,i===9)
+ const type=i===7?'count':i<4?'byte':'ip'
+ const a={k:'lesson',label:l[3],type,b:l[5],value:l[4]}
+ currentAnswers=i===8?answers({kind:'subnet',net:l[4],keys:['cls','historic','subnet'],to:10}):[a]
+ const refs=lessonReferences(i)
+ return '<div class="course">'+side+'<div class="stack">'+banner('Lesson '+pad(i+1)+' / 10',l[0],l[1])+(i===8?refs:'')+example+
+ '<div class="box"><h2>How it works</h2><p>'+l[2]+'</p>'+(i===2?'<div class="math">175 ÷ 16 = 10 with 15 left over.<br>10 → A &nbsp; 15 → F &nbsp; 175 → AF</div>':'')+'</div>'+(i===8?'':refs)+
+ '<form class="box" id="check"><h2>Check your understanding</h2>'+(i===8?'<p>'+l[3]+'</p>':'')+currentAnswers.map(inputRow).join('')+'<div class="actions"><button class="primary">Check answer</button><button type="button" data-action="hint">Hint</button><button type="button" data-action="show">Solution</button></div>'+feedback()+'<div class="actions split"><button type="button" data-lesson="'+Math.max(0,i-1)+'" '+(!i?'disabled':'')+'>← Previous</button><button type="button" data-action="drill">Practice this skill</button><button type="button" '+(i===9?'data-page="practice"':'data-lesson="'+(i+1)+'"')+'>'+(i===9?'Practice Range':'Next lesson')+' →</button></div></form></div></div>'
+}
+
+function binaryChart(){
+ return '<p>Start with 1 on the right. Double it each time you move left. Add the values wherever you see a 1 in the byte.</p><div class="weights">'+weights.map((v,i)=>'<div><small>2<sup>'+(7-i)+'</sup></small><b>'+v+'</b></div>').join('')+'</div>'
+}
+function hexChart(){
+ return '<p>Each tile shows one hex digit, its decimal value and its four bits. Read a tile from the top to decode hex or start at the bottom to turn four bits into hex.</p>'+
+ '<div class="hexGrid">'+Array.from({length:16},(_,i)=>'<div><strong>'+digits(i,16)+'</strong><small>'+i+' dec</small><code>'+digits(i,2,4)+'</code></div>').join('')+'</div>'
+}
+function explainClass(oct){
+ if(oct===null)return 'Enter a decimal number from 0 to 255.'
+ if(oct===0)return '0 is special. Addresses starting with 0 historically refer to this network.'
+ if(oct===127)return '127 is for loopback. Traffic to 127.0.0.1 stays on your own device.'
+ const {cls,low,high,parent}=classInfo(oct)
+ const why=oct+' falls in '+low+'–'+high+', so this is Class '+cls+'. '
+ if(cls==='D')return why+'Multicast sends data to a group of receivers. There is no default network mask.'
+ if(cls==='E')return why+'This range is reserved for special uses and has no default network mask.'
+ return why+'The historical /'+parent+' keeps the first '+(parent===8?'octet':parent/8+' octets')+' and sets the rest to zero.'
+}
+function classChart(){
+ return '<p>Read the decimal number before the first dot. Find its range in the table. Classes A, B and C used default masks for ordinary networks. Each 255 keeps one whole octet of the address.</p>'+
+ '<div class="table"><table class="classTable"><thead><tr><th>Class</th><th>First octet</th><th>Default</th><th>Mask or use</th></tr></thead><tbody>'+
+ classRanges.map(({cls,low,high,parent,use})=>'<tr data-class="'+cls+'"'+(cls===classInfo(172).cls?' class="highlight"':'')+'><th scope="row">'+cls+'</th><td>'+low+'–'+high+'</td><td>'+(parent?'/'+parent:'—')+'</td><td>'+(parent?ip(mask(parent)):use)+'</td></tr>').join('')+
+ '</tbody></table></div><div class="octetLab"><label>First octet<input id="firstOctet" inputmode="numeric" autocomplete="off" maxlength="3" value="172"></label><p id="classResult" role="status">'+explainClass(172)+'</p></div>'+
+ '<p>Try 10, 192, 230 or 245. Class D sends to groups of receivers. Class E is reserved for special uses. Neither has a default network mask.</p><p>Two special cases sit outside the table. A leading 0 means “this network” and 127 is for loopback.</p>'+
+ '<details><summary>Does the class tell me if an address is private?</summary><p>No. Check the private ranges separately. They are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. For example, 172.16.0.1 and 172.32.0.1 both fall in Class B, but only the first is private.</p></details>'
+}
+function cidrChart(prefix){
+ const compact=prefix!==undefined
+ const rows=Array.from({length:33},(_,p)=>{
+  const n=network(0,p)
+  const attr=p===prefix?' class="highlight"':compact&&Math.abs(p-prefix)>2?' data-extra-prefix hidden':''
+  return '<tr'+attr+'><th scope="row">/'+p+'</th><td>'+ip(n.mask)+'</td><td>'+n.bits+'</td><td>'+n.count.toLocaleString('en-US')+'</td><td>'+n.hosts.toLocaleString('en-US')+(p>=31?'*':'')+'</td></tr>'
+ }).join('')
+ return '<p>Host bits = 32 − prefix. Total addresses = 2 raised to the number of host bits. For ordinary subnets subtract two for usable capacity.</p>'+
+ (compact?'<div class="row prefixTools"><small>Example · /'+prefix+'</small><button type="button" data-action="prefixes" aria-expanded="false" aria-controls="prefixRows">Show all 33 prefixes</button></div>':'')+
+ '<div class="table"><table class="cidrTable"><thead><tr><th>Prefix</th><th>Mask</th><th>Host bits</th><th>Addresses</th><th>Usable</th></tr></thead><tbody id="prefixRows">'+rows+'</tbody></table></div>'+
+ '<small class="exceptions">* /31 assumes a point-to-point link with two endpoints. /32 identifies one address. Neither uses a directed broadcast in this chart. Counts describe address space only.</small>'
+}
+function calculator(lesson){
+ const simple=lesson===4
+ const value=simple?'C0.A8.01.0A':lesson===9?'AC.10.23.8D':'172.16.35.141'
+ return '<form id="calculator"><div class="calc">'+choose('notation','Input format',baseName,lesson===undefined?10:16)+
+ '<label>Number or dotted IPv4<input autocomplete="off" id="value" maxlength="60" value="'+value+'"></label>'+
+ (simple?'':'<label>Prefix or decimal mask<input id="prefix" maxlength="18" value="/20"></label>')+
+ '<button class="primary">Calculate</button></div><small>Enter one number from 0 to 255, or four dotted octets.'+(simple?'':' A prefix on the address overrides the mask field.')+'</small><div id="calcOutput" aria-live="polite"></div></form>'
+}
+const charts={
+ binary:['Binary place values',binaryChart],
+ hex:['Hex lookup',hexChart],
+ classes:['Historical IPv4 classes',classChart],
+ cidr:['CIDR and subnet masks',i=>cidrChart(i===undefined?undefined:i<8?26:20)],
+ calc:['Try your own value',calculator]
+}
+function lessonReferences(i){
+ const [topics,cue]=[
+  [['binary'],'Match these values to the labels on the bit switches. The small exponent counts places from the right, starting at zero.'],
+  [['binary'],'Follow 45 across the chart. Start at 32, skip 16, then take 8, 4 and 1.'],
+  [['hex'],'Find A and F in the chart. Use their decimal values to check the calculation for AF.'],
+  [['hex','binary'],'Look for 1011 and 0100 at the bottom of two tiles. Read the hex digits at the top in the same order.'],
+  [['hex','binary','calc'],'Start with C0. Look up C, multiply its value by 16 and add 0. Repeat for each pair between dots.'],
+  [['cidr','binary'],'Read across /26 to the Mask column. The last octet, 192, comes from the two largest binary place values.'],
+  [['cidr','binary'],'Look under Addresses in the /26 row. Each block is 64 addresses wide, so count by 64 to find the starts.'],
+  [['cidr'],'Compare Addresses and Usable in the /26 row. Which two addresses account for the difference?'],
+  [['classes','cidr'],'Start with 172.16.35.141. Find 172 in the First octet column, then follow that row to Default.'],
+  [['cidr','hex','binary','classes','calc'],'Look for 255.255.240.0 in the Mask column and read left to find the prefix. Open Hex lookup to decode the address.']
+ ][i]
+ return '<section class="box lessonRefs"><h2 class="eyebrow">From Reference</h2>'+topics.map((key,j)=>{
+  const [title,body]=charts[key]
+  return '<details'+(j===0?' open':'')+'><summary>'+title+'</summary>'+(j===0?'<p class="cue">'+cue+'</p>':'')+body(i)+'</details>'
+ }).join('')+'</section>'
+}
+function reference(){
+ return '<div class="stack reference">'+banner('Reference','Conversion workbench','Check a number or an entire IPv4 address. Use the charts below to work through the same steps by hand.')+
+ ['calc','binary','hex','classes','cidr'].map(key=>{
+  const [title,body]=charts[key]
+  return '<section class="box"><h2>'+title+'</h2>'+body()+'</section>'
+ }).join('')+'</div>'
+}
+
+const defaultKeys=['mask','p','cls','historic','subnet','bits','hosts','first','last','broadcast']
+const defaults=()=>({kind:'byte',from:10,to:2,small:false,cls:'any',level:'easy',given:'p',keys:[...defaultKeys]})
+const kinds={byte:'One number',address:'IPv4 conversion',subnet:'Subnetting',mixed:'Combined challenge'}
+const levels={easy:'Start with /24',octet:'Last octet · /25–30',varied:'Class prefix through /30'}
+for(let prefix=8;prefix<=30;prefix++)levels['/'+prefix]='Only /'+prefix
+const givens={p:'Address + CIDR',mask:'Address + mask',either:'Mix both'}
+const classes={any:'A, B or C',A:'Class A',B:'Class B',C:'Class C'}
+function choose(id,label,choices,value){
+ return '<label>'+label+'<select id="'+id+'">'+Object.entries(choices).map(([v,text])=>'<option value="'+v+'" '+(String(value)===v?'selected':'')+'>'+text+'</option>').join('')+'</select></label>'
+}
+function validSettings(s){
+ return s&&Object.hasOwn(kinds,s.kind)&&Object.hasOwn(levels,s.level)&&Object.hasOwn(givens,s.given)&&Object.hasOwn(classes,s.cls)&&
+ [s.from,s.to].every(b=>[0,...bases].includes(b))&&!(s.from&&s.from===s.to)&&typeof s.small==='boolean'&&Array.isArray(s.keys)&&s.keys.length<=13&&s.keys.every(k=>Object.hasOwn(fields,k))
+}
+function controls(){
+ const s=state.settings,net=['subnet','mixed'].includes(s.kind)
+ const prefix=s.level.startsWith('/')?Number(s.level.slice(1)):30
+ const options={any:'Any matching class',A:classes.A}
+ if(prefix>=16)options.B=classes.B
+ if(prefix>=24)options.C=classes.C
+ const formats={0:'Random',...baseName}
+ return '<div class="box settings"><div class="row"><h2>Study focus</h2><button class="quiet" data-action="defaults">Reset options</button></div>'+
+ choose('kind','Question type',kinds,s.kind)+
+ (s.kind==='subnet'?'':'<div class="two">'+choose('from','From',formats,s.from)+choose('to','To',formats,s.to)+'</div>')+
+ (s.kind==='byte'?choose('small','Number range',{full:'One byte · 0–255',small:'One nibble · 0–15'},s.small?'small':'full'):'')+
+ (net?choose('given','Given information',givens,s.given)+choose('level','Prefix range',levels,s.level)+choose('cls','Address class',options,s.cls)+
+ '<fieldset><legend>Answers to practice</legend><div class="actions"><button data-action="all">All</button><button data-action="ids">Class & IDs</button><button data-action="none">Clear</button></div>'+
+ Object.entries(fields).map(([k,[label]])=>'<label class="option"><input type="checkbox" data-field="'+k+'" '+(s.keys.includes(k)?'checked':'')+'>'+label+'</label>').join('')+'</fieldset><small>Given fields are skipped. Select only mask or prefix to practice finding that value.</small>':'')+
+ '<button class="primary wide" data-action="start">'+(round?'Restart with options':'Start practice')+' →</button><div role="status" id="configError"></div></div>'
+}
+function inputRow(a){
+ const hint=a.type==='class'?'A, B or C':a.type==='count'?'Decimal count':a.type==='prefix'?'e.g. /24':baseName[a.b]+(a.type==='ip'?' · four octets':'')
+ return '<div class="answer"><label for="a-'+a.k+'">'+a.label+'</label><input id="a-'+a.k+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="f-'+a.k+'" placeholder="'+hint+'" '+(a.type==='count'||a.type==='byte'&&a.b!==16?'inputmode="numeric"':'')+'><small id="f-'+a.k+'"></small></div>'
+}
+function feedback(){return '<div id="feedback" role="status"></div><div id="work"></div>'}
+function practice(){
+ const s=state.stats
+ return '<div class="practice">'+controls()+'<div class="stack" id="round">'+
+ (round?exercise():banner('Practice Range','Train at your pace','Pick a focus and start a round. Keep going for as many questions as you like. Each answer comes with a worked example.')+
+ '<div class="box"><h2>Choose a challenge</h2>'+Object.values(kinds).map((kind,i)=>'<div class="tip"><strong>'+kind+'</strong><p>'+[
+ 'Convert a single number between decimal, binary and hex. Choose Random twice to mix all six directions.',
+ 'Keep the four octets in order and convert each one to the requested base.',
+ 'Start with a decimal address and a mask or prefix. Pick just the fields you want to solve.',
+ 'Read an IP and its mask or prefix in one format. Convert the address and report the subnet details in another.'
+ ][i]+'</p></div>').join('')+'</div>')+
+ '<div class="box row"><small>First try · all rounds<br>Revealing a solution counts as an attempt.</small><b id="score">'+s.correct+' / '+s.total+'</b></div></div></div>'
+}
+function exercise(){
+ const q=round.q,net=q.net
+ currentAnswers=answers(q)
+ const value=q.kind==='byte'?octet(q.n,q.from):ip(q.n,q.from)
+ return '<form id="check" class="box"><div class="row"><small class="eyebrow">Question '+pad(round.number)+'</small><button type="button" class="quiet" data-action="end">End round</button></div><h1>'+kinds[q.kind]+'</h1>'+
+ '<p>'+baseName[q.from]+(q.kind==='subnet'?' IPv4':' → '+baseName[q.to])+'</p><div class="prompt">'+value+(q.given==='p'?' /'+net.p:'')+(q.given==='mask'?'<small>Mask · '+baseName[q.from]+'</small>'+ip(net.mask,q.from):'')+'</div>'+
+ (net?'<p>Use '+baseName[q.to].toLowerCase()+' for addresses and masks. Use decimal for counts and prefix lengths.</p>':'')+
+ (net&&q.keys.includes('historic')?'<p class="idTip">Network ID uses the historical class. Subnet ID uses the supplied mask or prefix.</p>':'')+
+ (q.kind!=='byte'?'<small>Separate four octets with dots. '+(q.to===2?'Example: 00001010.00000000.00000000.00000001':q.to===16?'Example: 0A.00.00.01':'Example: 10.0.0.1')+'</small>':'')+
+ currentAnswers.map(inputRow).join('')+
+ '<div class="actions"><button class="primary">Check answers</button><button type="button" data-action="hint">Hint</button><button type="button" data-action="show">Solution</button><button type="button" data-action="next">Next →</button></div>'+feedback()+'</form>'
+}
+function newQuestion(start){
+ const s={...state.settings,keys:[...state.settings.keys]}
+ if(s.level.startsWith('/')&&({A:8,B:16,C:24}[s.cls]||8)>Number(s.level.slice(1)))s.cls='any'
+ if(s.kind==='mixed'||s.kind==='subnet'){
+  if(!s.keys.length){$('configError').textContent='Choose at least one field.';return}
+  if(s.keys.length===1&&['mask','p'].includes(s.keys[0]))s.given=s.keys[0]==='mask'?'p':'mask'
+ }
+ if(start)round={settings:s,number:0}
+ let q
+ for(let i=0;i<8;i++){
+  q=question(round.settings)
+  if(q.n!==round.q?.n)break
+ }
+ round.q=q
+ round.draft={}
+ round.number++
+ round.scored=false
+ render()
+ $('round').scrollIntoView({block:'start'})
+ $('a-'+currentAnswers[0].k).focus({preventScroll:true})
+}
+function drill(){
+ const i=state.lesson,s=defaults()
+ if(i===0){s.from=2;s.to=10;s.small=true}
+ if(i===2){s.from=16;s.to=10}
+ if(i===3){s.from=2;s.to=16}
+ if(i===4){s.kind='address';s.from=16;s.to=10}
+ if(i>=5){
+  s.kind=i===9?'mixed':'subnet'
+  s.from=16;s.to=10
+  s.level=i>=8?'varied':'octet'
+  s.keys=[['mask'],['subnet'],['bits','hosts','first','last','broadcast'],['cls','historic','subnet','borrowed','index'],defaultKeys][i-5]
+  if(i===8)s.given='mask'
+ }
+ state.settings=s
+ save()
+ page='practice'
+ newQuestion(true)
+}
+function countScore(correct){
+ if(page!=='practice'||round.scored)return
+ round.scored=true
+ state.stats.total++
+ if(correct)state.stats.correct++
+ $('score').textContent=state.stats.correct+' / '+state.stats.total
+ save()
+}
+function checkAnswers(){
+ let good=0
+ for(const a of currentAnswers){
+  const input=$('a-'+a.k)
+  const ok=matches(input.value,a.value,a.type,a.b)
+  if(ok)good++
+  input.setAttribute('aria-invalid',String(!ok))
+  $('f-'+a.k).textContent=ok?'✓ Correct':!input.value.trim()?'Enter an answer.':a.type==='ip'?'Check each '+baseName[a.b].toLowerCase()+' octet.':a.type==='byte'?'Try again in '+baseName[a.b].toLowerCase()+'.':'Try again.'
+ }
+ const passed=good===currentAnswers.length
+ $('feedback').textContent=passed?'Correct! '+(page==='learn'?'Lesson complete.':'Ready for the next one?'):good+' of '+currentAnswers.length+' correct. Try again or open the hint.'
+ if(page==='practice'){
+  if(currentAnswers.some(a=>$('a-'+a.k).value.trim()))countScore(passed)
+ }
+ else if(passed&&!state.done.includes(state.lesson)){
+  state.done.push(state.lesson)
+  save()
+  const rail=document.querySelector('.rail')
+  rail.querySelector('progress').value=state.done.length
+  rail.querySelector('small').textContent=state.done.length+' / 10'
+  rail.querySelector('[aria-current]').insertAdjacentHTML('beforeend','<em aria-label="Complete">✓</em>')
+ }
+}
+function help(show){
+ const lesson=page==='learn'?lessons[state.lesson]:null
+ if(!show){
+  const a=currentAnswers.find(a=>!matches($('a-'+a.k).value,a.value,a.type,a.b))||currentAnswers[0]
+  $('work').textContent=lesson?lesson[2]:(fields[a.k]?.[2]||'Convert one group at a time. Four bits make one hex digit. For decimal, add the weights of the ones.')
+  return
+ }
+ countScore(false)
+ let content='<h3>Answer key</h3><dl class="results">'+currentAnswers.map(a=>'<div><dt>'+a.label+'</dt><dd>'+display(a)+'</dd></div>').join('')+'</dl>'
+ if(lesson){
+  content+='<p>'+lesson[6]+'</p>'
+  if(state.lesson<4)content+=byteMath(lesson[4])
+  if(state.lesson===4)content+=addressTable(lesson[4])
+ }
+ else{
+  const q=round.q
+  if(q.kind==='byte')content+=byteMath(q.n)
+  else{
+   content+=addressTable(q.n)
+   if(q.net){
+    content+=bitMap(q.net)+steps(q.net)
+    if(q.to!==10)content+='<h3>Convert the results</h3><p>Keep the octets in order. Change each group separately using the place values.</p>'+currentAnswers.filter(a=>a.type==='ip'&&a.k!=='value').map(a=>'<details><summary>'+a.label+' · '+ip(a.value)+'</summary>'+addressTable(a.value)+'</details>').join('')
+   }
+   else content+=octets(q.n).map(byteMath).join('')
+  }
+ }
+ $('work').innerHTML=content
+}
+
+const $=id=>document.getElementById(id),key='beginnet.v1'
+let state={theme:'dark',lesson:0,done:[],settings:defaults(),stats:{correct:0,total:0}}
+let page='learn',byte=13,round=null,currentAnswers=[],stored=true
+function unavailable(){
+ stored=false
+ $('storage').textContent='Progress is in memory only'
+}
+try{
+ const old=JSON.parse(localStorage.getItem(key))
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<lessons.length
+ if(old){
+  if(!valid(old.lesson)||!Array.isArray(old.done)||!old.done.every(valid)||!validSettings(old.settings)||
+   !Number.isSafeInteger(old.stats.total)||!Number.isSafeInteger(old.stats.correct)||old.stats.correct<0||old.stats.total<old.stats.correct)throw Error()
+  state=old
+ }
+}catch{unavailable()}
+function save(){
+ if(stored)try{localStorage.setItem(key,JSON.stringify(state))}catch{unavailable()}
+}
+function applyTheme(theme){
+ state.theme=theme==='light'?'light':'dark'
+ document.documentElement.setAttribute('data-theme',state.theme)
+ const target=state.theme==='light'?'Dark':'Light'
+ $('themeLabel').textContent=target
+ $('theme').title='Switch to '+target.toLowerCase()+' theme'
+ $('theme').setAttribute('aria-label',$('theme').title)
+}
+applyTheme(state.theme)
+function landscape(){
+ const stars=Array.from({length:36},(_,i)=>'<rect x="'+(11+i*97%218)+'" y="'+(3+i*i*13%57)+'" width="1" height="1"/>').join('')
+ const city=Array.from({length:29},(_,i)=>{
+  const h=4+i*i*7%18,x=i*8
+  return '<path fill="#0c2336" d="M'+x+' 83v-'+h+'h7v'+h+'Z"/><path fill="#61b1c2" d="M'+(x+2)+' '+(85-h)+'h2v1h-2Z"/>'
+ }).join('')
+ return '<svg viewBox="0 0 232 112" aria-hidden="true" class="coast" shape-rendering="crispEdges"><g fill="#b5ffed">'+stars+'</g><circle cx="153" cy="40" r="22" fill="#ffb685"/><path stroke="#cb8278" d="M131 45h44m-43 4h42m-40 4h38"/><path fill="#35526b" d="M0 77l46-16 18 5 39-25 39 21 32-7 29-20 29 14v36H0z"/><path fill="#203952" d="M0 80l43-16 32 8 45-16 28 15 58-22 26 12v26H0z"/>'+city+'<path fill="#135063" d="M0 83h232v29H0z"/><path stroke="#4a9da4" d="M22 89h42m41 7h17m-41-4h20m40-4h42m-32 5h16m-34 7h24m-11 5h18"/><path fill="#0a1b2f" d="M0 112v-9l73-10 39 12 41-5 34-26 45-4v42Z"/><g fill="none" stroke="#091b2e" stroke-width="2"><path d="M180 80l14-55 14 55m-22-24 15 12h-16l16-12h-15l11-11h-8l12 11M194 16v19m-7 1h14m-19 39h24"/></g><g stroke="#74ead3" fill="none"><path d="M188 13q-6 6 0 12m12-12q6 6 0 12m-16-16q-10 10 0 20m20-20q10 10 0 20"/></g><circle cx="194" cy="19" r="2.4" fill="#fff1aa"/></svg>'
+}
+function banner(label,title,copy){
+ return '<div class="hero">'+landscape()+'<div><small class="eyebrow">'+label+'</small><h1>'+title+'</h1><p>'+copy+'</p></div></div>'
+}
+function calculate(){
+ const [text,suffix,...extra]=$('value').value.trim().split('/'),base=+$('notation').value
+ const out=$('calcOutput')
+ if(!text.includes('.')&&suffix===undefined){
+  const n=number(text,base)
+  out.innerHTML=n===null?'<p>Enter one valid byte in the selected base.</p>':mini(n)+byteMath(n)
+  return
+ }
+ const n=address(text,base)
+ if(n===null||extra.length){out.textContent='Enter four valid octets in the selected format. Use dots between them.';return}
+ if(page==='learn'&&state.lesson===4){
+  out.innerHTML=addressTable(n)
+  return
+ }
+ const raw=suffix===undefined?$('prefix').value.trim().replace(/^\//,''):suffix
+ const p=raw.includes('.')?prefixOf(address(raw)):number(raw,10,32)
+ if(p===null){out.textContent='Use a prefix from /0 to /32 or a decimal mask with continuous leading ones.';return}
+ const net=network(n,p)
+ out.innerHTML=addressTable(n)+bitMap(net)+steps(net)+results(net)+'<p>— means the field does not apply. Counts show mathematical capacity. /31 uses point-to-point rules and /32 represents a single address.</p>'
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===page)))
+ $('page').innerHTML=page==='learn'?learn():page==='practice'?practice():reference()
+ if(page==='reference')calculate()
+ if(page==='practice'&&round)for(const a of currentAnswers)$('a-'+a.k).value=round.draft?.[a.k]||''
+}
+function updateByte(){
+ document.querySelectorAll('[data-weight]').forEach(b=>{
+  const on=!!(byte&Number(b.dataset.weight))
+  b.setAttribute('aria-pressed',String(on))
+  b.querySelector('span').textContent=Number(on)
+ })
+ $('byteResult').innerHTML=mini(byte)+byteMath(byte)
+}
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ if(e.target.id==='calculator')calculate()
+ else if(e.target.id==='check')checkAnswers()
+})
+document.addEventListener('input',e=>{
+ if(e.target.id==='firstOctet'){
+  const oct=number(e.target.value,10)
+  $('classResult').textContent=explainClass(oct)
+  document.querySelectorAll('[data-class]').forEach(row=>row.classList.toggle('highlight',row.dataset.class===classInfo(oct).cls))
+  return
+ }
+ if(e.target.id.startsWith('a-')){
+  e.target.removeAttribute('aria-invalid')
+  $('f-'+e.target.id.slice(2)).textContent=''
+  $('feedback').textContent=''
+  if(page!=='practice'||!round)return
+  round.draft??={}
+  round.draft[e.target.id.slice(2)]=e.target.value
+ }
+})
+document.addEventListener('change',e=>{
+ if(page!=='practice')return
+ const el=e.target,s=state.settings
+ if(el.dataset.field){
+  const k=el.dataset.field
+  s.keys=el.checked?[...s.keys,k]:s.keys.filter(v=>v!==k)
+ }else if(['from','to'].includes(el.id)){
+  s[el.id]=Number(el.value)
+  if(s.from&&s.from===s.to)s[el.id==='from'?'to':'from']=0
+ }else if(el.id==='small')s.small=el.value==='small'
+ else if(['kind','given','level','cls'].includes(el.id))s[el.id]=el.value
+ else return
+ if(s.level.startsWith('/')&&({A:8,B:16,C:24}[s.cls]||8)>Number(s.level.slice(1)))s.cls='any'
+ save()
+ if(!el.dataset.field){document.querySelector('.settings').outerHTML=controls();$(el.id).focus({preventScroll:true})}
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.id==='theme'){
+  applyTheme(state.theme==='light'?'dark':'light')
+  save()
+  return
+ }
+ const d=b.dataset
+ if(d.page||d.lesson!==undefined){
+  if(d.lesson!==undefined){state.lesson=Number(d.lesson);save()}
+  page=d.page||'learn'
+  render()
+  if(page==='learn'&&innerWidth<=820){
+   document.querySelector('.rail [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'})
+   scrollTo(0,0)
+  }
+  else scrollTo(0,0)
+  return
+ }
+ if(d.weight){byte^=Number(d.weight);updateByte();return}
+ switch(d.action){
+  case 'prefixes':{
+   const full=b.getAttribute('aria-expanded')!=='true'
+   b.setAttribute('aria-expanded',String(full))
+   b.textContent=full?'Show nearby prefixes':'Show all 33 prefixes'
+   document.querySelectorAll('[data-extra-prefix]').forEach(row=>row.hidden=!full)
+   break
+  }
+  case 'clear':byte=0;updateByte();break
+  case 'show':help(true);break
+  case 'hint':help(false);break
+  case 'start':newQuestion(true);break
+  case 'next':newQuestion(false);break
+  case 'end':round=null;render();break
+  case 'drill':drill();break
+  case 'defaults':case 'all':case 'none':case 'ids':
+   if(d.action==='defaults')state.settings=defaults()
+   else state.settings.keys=d.action==='all'?Object.keys(fields):d.action==='ids'?['cls','historic','subnet']:[]
+   save()
+   document.querySelector('.settings').outerHTML=controls()
+ }
+})
+render()
+</script>
+</body>
+</html>
